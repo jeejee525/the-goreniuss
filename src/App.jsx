@@ -6,9 +6,6 @@ import GameList from './screens/GameList.jsx';
 import GameDetail from './screens/GameDetail.jsx';
 import GameForm from './screens/GameForm.jsx';
 
-// 사이트가 /the-goreniuss/ 폴더 아래에 있어서, 파일 경로 앞에 그 폴더를 붙인다
-const ICON = import.meta.env.BASE_URL + 'icon.svg';
-
 const EMPTY_FILTERS = { tab: 'played', players: null, type: null, diff: null, time: null, rule: null };
 
 export default function App() {
@@ -50,7 +47,7 @@ export default function App() {
       <div className="app">
         {/* 개발 중에는 누르면 넘어간다. 실제 앱에서는 1~2초 뒤 자동으로 넘어가게 바꿀 예정 (PRD 5. 화면 흐름) */}
         <div className="intro" onClick={() => switchTab('home')}>
-          <img src={ICON} alt="" />
+          <img src="/icon.svg" alt="" />
           <h1 className="jua">더 고르니어스</h1>
           <p>곧 메인 매치가 공개됩니다</p>
         </div>
@@ -122,7 +119,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         {isTabScreen ? (
-          screen.name === 'home' && <img src={ICON} alt="" width="32" height="32" style={{ marginLeft: 4 }} />
+          screen.name === 'home' && <img src="/icon.svg" alt="" width="32" height="32" style={{ marginLeft: 4 }} />
         ) : (
           <button type="button" className="icon-btn" onClick={back} aria-label="뒤로">
             <BackIcon />
