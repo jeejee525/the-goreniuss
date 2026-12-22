@@ -5,6 +5,7 @@ import { BackIcon } from './components/Bits.jsx';
 import GameList from './screens/GameList.jsx';
 import GameDetail from './screens/GameDetail.jsx';
 import GameForm from './screens/GameForm.jsx';
+import PlayForm from './screens/PlayForm.jsx';
 
 // 사이트가 /the-goreniuss/ 폴더 아래에 있어서, 파일 경로 앞에 그 폴더를 붙인다
 const ICON = import.meta.env.BASE_URL + 'icon.svg';
@@ -45,6 +46,21 @@ export default function App() {
     switchTab('list');
   };
 
+  const savePlay = (play) => {
+    const plays = play.id
+      ? data.plays.map((p) => (p.id === play.id ? play : p))
+      : [...data.plays, { ...play, id: newId(), createdAt: new Date().toISOString() }];
+    // 하고 싶은 게임에 기록이 생기면 해본 게임으로 바뀐다 (PRD 3-4)
+    const wasWish = findGame(play.gameId).status === 'wish';
+    const games = data.games.map((g) => (g.id === play.gameId ? { ...g, status: 'played' } : g));
+    setData({ games, plays });
+    if (wasWish) setFilters({ ...filters, tab: 'played' });
+    // 저장하면 그 게임 상세로 가고, 뒤로 가면 목록이 나온다
+    setStack([{ name: 'list' }, { name: 'detail', id: play.gameId }]);
+  };
+
+  const deletePlay = (id) => setData({ ...data, plays: data.plays.filter((p) => p.id !== id) });
+
   if (screen.name === 'intro') {
     return (
       <div className="app">
@@ -71,7 +87,7 @@ export default function App() {
           <span style={{ fontSize: 14, color: 'var(--sub)' }}>인원을 고르면 메인 매치가 공개됩니다</span>
         </div>
         <div className="empty card">
-          <span style={{ fontSize: 14 }}>플레이 기록이 쌓이면 인원별 추천이 열려요.</span>
+          <span style={{ fontSize: 14 }}>인원별 추천은 곧 열려요. 그 전에 플레이 기록을 쌓아두세요.</span>
           <button type="button" className="btn soft jua" style={{ marginTop: 8 }} onClick={() => switchTab('list')}>
             게임 목록 보기
           </button>
@@ -91,20 +107,41 @@ export default function App() {
     );
   } else if (screen.name === 'record') {
     title = '기록하기';
-    body = (
+    body = data.games.length ? (
+      <PlayForm key="new" games={data.games} plays={data.plays} onSave={savePlay} />
+    ) : (
       <div className="empty card">
-        <span className="jua" style={{ fontSize: 18, color: 'var(--ink)' }}>플레이 기록은 곧 열려요</span>
-        <span style={{ fontSize: 14 }}>지금은 게임 목록에서 게임을 먼저 등록해두세요.</span>
+        <span className="jua" style={{ fontSize: 18, color: 'var(--ink)' }}>등록된 게임이 없어요</span>
+        <span style={{ fontSize: 14 }}>게임을 먼저 등록하면 플레이 기록을 남길 수 있어요.</span>
+        <button type="button" className="btn soft jua" style={{ marginTop: 8 }} onClick={() => go({ name: 'form' })}>
+          게임 등록
+        </button>
       </div>
+    );
+  } else if (screen.name === 'play') {
+    const play = data.plays.find((p) => p.id === screen.playId);
+    title = play ? '플레이 기록 수정' : '플레이 기록';
+    body = (
+      <PlayForm
+        key={screen.playId || 'add'}
+        initial={play}
+        gameId={screen.gameId}
+        games={data.games}
+        plays={data.plays}
+        onSave={savePlay}
+      />
     );
   } else if (screen.name === 'detail' && game) {
     title = '게임 상세';
     body = (
       <GameDetail
         game={game}
-        playCount={data.plays.filter((p) => p.gameId === game.id).length}
+        plays={data.plays.filter((p) => p.gameId === game.id)}
         onEdit={() => go({ name: 'form', id: game.id })}
         onDelete={() => deleteGame(game.id)}
+        onAddPlay={() => go({ name: 'play', gameId: game.id })}
+        onEditPlay={(playId) => go({ name: 'play', playId })}
+        onDeletePlay={deletePlay}
       />
     );
   } else if (screen.name === 'form') {
@@ -146,7 +183,7 @@ export default function App() {
           </span>
           기록하기
         </button>
-        <button type="button" className={'tab' + (['list', 'detail', 'form'].includes(screen.name) ? ' on' : '')} onClick={() => switchTab('list')}>
+        <button type="button" className={'tab' + (['list', 'detail', 'form', 'play'].includes(screen.name) ? ' on' : '')} onClick={() => switchTab('list')}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" />
           </svg>

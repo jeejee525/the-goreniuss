@@ -11,6 +11,12 @@
   --pop-ink: #4E3D10;
   --line: #D2D4E4;
   --danger: #B0402A;
+  /* 재미 점수 표정 색. 1점은 회색, 5점은 노랑 */
+  --f1: #D7D8E3;
+  --f2: #C9C8E6;
+  --f3: #ADABDA;
+  --f4: #8380C2;
+  --f5: #F3D07A;
 }
 
 * { box-sizing: border-box; }
@@ -24,7 +30,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-button, input, textarea { font-family: inherit; color: inherit; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
 button { cursor: pointer; }
 
 .jua { font-family: 'Jua', 'Gowun Dodum', sans-serif; font-weight: 400; }
@@ -61,7 +67,7 @@ button { cursor: pointer; }
 
 .card { background: var(--card); border: 0; border-radius: 18px; }
 
-input, textarea {
+input, select, textarea {
   width: 100%;
   font-size: 15px;
   padding: 10px 12px;
@@ -69,7 +75,7 @@ input, textarea {
   border-radius: 12px;
   background: var(--card);
 }
-input:focus, textarea:focus { outline: 2px solid var(--mid); outline-offset: 1px; border-color: transparent; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--mid); outline-offset: 1px; border-color: transparent; }
 textarea { resize: vertical; min-height: 80px; }
 
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 5px; }
@@ -167,3 +173,28 @@ textarea { resize: vertical; min-height: 80px; }
 /* 칩 줄은 옆으로 밀어서 보되, 스크롤 막대는 숨긴다 */
 .chips { scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+
+/* 플레이 기록 */
+.stepper { display: flex; align-items: center; gap: 16px; }
+.stepper button {
+  width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--card); font-size: 22px;
+}
+.stepper button:disabled { opacity: 0.4; cursor: default; }
+.stepper span { min-width: 56px; text-align: center; font-size: 26px; }
+
+.faces { display: flex; gap: 2px; padding: 6px; }
+.facebtn {
+  flex: 1; min-width: 0; padding: 8px 0; border: 0; border-radius: 14px; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--sub); opacity: 0.55;
+}
+.facebtn.on { opacity: 1; background: var(--soft); color: var(--ink); }
+
+.section { display: flex; flex-direction: column; gap: 10px; }
+.section h2 { margin: 6px 0 0; font-size: 18px; }
+.score-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.score-bar { flex: 1; height: 12px; border-radius: 6px; background: var(--soft); overflow: hidden; }
+.score-bar span { display: block; height: 100%; background: var(--mid); }
+.text-btn { min-height: 36px; padding: 0 6px; border: 0; background: none; font-size: 13px; color: var(--accent); }
+.text-btn.danger { color: var(--danger); }
